@@ -1,4 +1,4 @@
-export {default as bisect, bisectRight, bisectLeft, bisectCenter} from "./bisect.js";
+﻿export {default as bisect, bisectRight, bisectLeft, bisectCenter} from "./bisect.js";
 export {default as ascending} from "./ascending.js";
 export {default as bisector} from "./bisector.js";
 export {blur, blur2, blurImage} from "./blur.js";
@@ -55,3 +55,4 @@ export {default as subset} from "./subset.js";
 export {default as superset} from "./superset.js";
 export {default as union} from "./union.js";
 export {InternMap, InternSet} from "internmap";
+export {default as trimmedMean} from "./trimmedMean.js";
