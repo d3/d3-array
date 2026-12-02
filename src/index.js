@@ -18,6 +18,7 @@ export {default as thresholdSturges} from "./threshold/sturges.js";
 export {default as max} from "./max.js";
 export {default as maxIndex} from "./maxIndex.js";
 export {default as mean} from "./mean.js";
+export {default as gmean} from "./gmean.js";
 export {default as median, medianIndex} from "./median.js";
 export {default as merge} from "./merge.js";
 export {default as min} from "./min.js";
