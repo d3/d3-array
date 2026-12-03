@@ -30,3 +30,19 @@ it("shuffler(random)(array, start, end) shuffles the subset array[start:end] in-
   assert.strictEqual(shuffle(numbers, 3, 8), numbers);
   assert.deepStrictEqual(numbers, [0, 1, 2, 5, 6, 3, 4, 7, 8, 9]);
 });
+
+for (const [start, end] of [[2, 0], [3, 2], [0.5, 2], [0, 1.5], [-1, 2], [0, 3], [NaN, 2], [0, Infinity], [Infinity, Infinity]]) {
+  it(`shuffle(array, ${start}, ${end}) leaves an invalid range unchanged`, () => {
+    const numbers = [0, 1];
+    const shuffle = shuffler(() => assert.fail("should not consume randomness for an invalid range"));
+    assert.strictEqual(shuffle(numbers, start, end), numbers);
+    assert.deepStrictEqual(numbers, [0, 1]);
+  });
+}
+
+it("shuffle(array, start, end) coerces numeric bounds", () => {
+  const numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const shuffle = shuffler(randomLcg(0.9051667019185816));
+  assert.strictEqual(shuffle(numbers, "3", "8"), numbers);
+  assert.deepStrictEqual(numbers, [0, 1, 2, 5, 6, 3, 4, 7, 8, 9]);
+});
