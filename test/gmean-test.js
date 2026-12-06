@@ -17,6 +17,16 @@ it("gmean accepts iterables, ignores missing values, and coerces each value once
   assert.strictEqual(gmean([null, NaN]), undefined);
 });
 
+it("gmean retains precision when a partial product is subnormal", () => {
+  const expected = Math.sqrt(1.5) * 2 ** -537;
+  assert.ok(Math.abs(gmean([2 ** -1022, 1.5 * 2 ** -52]) / expected - 1) < 1e-13);
+});
+
+it("gmean combines product chunks across a large change in scale", () => {
+  assert.strictEqual(gmean([2 ** 800, 2 ** 800, 2 ** -800, 2 ** -800]), 1);
+  assert.strictEqual(gmean([2 ** -800, 2 ** -800, 2 ** 800, 2 ** 800]), 1);
+});
+
 it("gmean passes the value, index and original iterable to the accessor", () => {
   const values = new Set(["first", "last"]);
   assert.strictEqual(gmean(values, (value, i, source) => {
