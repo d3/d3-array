@@ -1,11 +1,18 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {blur, blur2} from "d3-array";
+import {blur, blur2, blurImage} from "d3-array";
 
 it("blur(values, r) returns values", () => {
   const V = [0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0];
   assert.strictEqual(blur(V, 1), V);
   assert.deepStrictEqual(V, [0, 0, 0, 1, 3, 6, 7, 6, 3, 1, 0, 0, 0, 0]);
+});
+
+it("blur(values, r) throws on an infinite radius", () => {
+  assert.throws(() => blur([1, 2, 3], Infinity), RangeError);
+  assert.throws(() => blur2(copy2(unit), Infinity), RangeError);
+  assert.throws(() => blur2(copy2(unit), 0, Infinity), RangeError);
+  assert.throws(() => blurImage(copy2(unit), Infinity), RangeError);
 });
 
 it("blur(values, r) observes the expected integer radius r", () => {
