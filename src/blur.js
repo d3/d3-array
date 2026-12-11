@@ -1,5 +1,5 @@
 export function blur(values, r) {
-  if (!((r = +r) >= 0)) throw new RangeError("invalid r");
+  if (!((r = +r) >= 0 && r < Infinity)) throw new RangeError("invalid r");
   let length = values.length;
   if (!((length = Math.floor(length)) >= 0)) throw new RangeError("invalid length");
   if (!length || !r) return values;
@@ -17,8 +17,8 @@ export const blurImage = Blur2(blurfImage);
 
 function Blur2(blur) {
   return function(data, rx, ry = rx) {
-    if (!((rx = +rx) >= 0)) throw new RangeError("invalid rx");
-    if (!((ry = +ry) >= 0)) throw new RangeError("invalid ry");
+    if (!((rx = +rx) >= 0 && rx < Infinity)) throw new RangeError("invalid rx");
+    if (!((ry = +ry) >= 0 && ry < Infinity)) throw new RangeError("invalid ry");
     let {data: values, width, height} = data;
     if (!((width = Math.floor(width)) >= 0)) throw new RangeError("invalid width");
     if (!((height = Math.floor(height !== undefined ? height : values.length / width)) >= 0)) throw new RangeError("invalid height");
