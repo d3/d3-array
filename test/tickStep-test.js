@@ -94,3 +94,8 @@ it("tickStep(start, stop, count) returns -tickStep(stop, start, count)", () => {
   assert.strictEqual(tickStep(-10, 10,  2), -tickStep(10, -10,  2));
   assert.strictEqual(tickStep(-10, 10,  1), -tickStep(10, -10,  1));
 });
+
+it("tickStep(start, stop, count) handles a finite domain whose span overflows", () => {
+  assert.strictEqual(tickStep(-1e308, 1e308, 10), 2e307);
+  assert.strictEqual(tickStep(1e308, -1e308, 10), -2e307);
+});
