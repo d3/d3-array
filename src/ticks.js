@@ -3,7 +3,12 @@ const e10 = Math.sqrt(50),
     e2 = Math.sqrt(2);
 
 function tickSpec(start, stop, count) {
-  const step = (stop - start) / Math.max(0, count),
+  const span = stop - start,
+      // Divide the finite endpoints first when their difference overflows.
+      step = span === Infinity && Number.isFinite(start) && Number.isFinite(stop)
+          && Number.isFinite(count) && count > 1
+        ? stop / count - start / count
+        : span / Math.max(0, count),
       power = Math.floor(Math.log10(step)),
       error = step / Math.pow(10, power),
       factor = error >= e10 ? 10 : error >= e5 ? 5 : error >= e2 ? 2 : 1;

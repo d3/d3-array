@@ -126,3 +126,11 @@ it("ticks(start, stop, count) tries to return at least one tick if count >= 0.5"
   assert.deepStrictEqual(ticks(-0.001, -0.364, 0.5), [-0.2]);
   assert.deepStrictEqual(ticks(-0.364, -0.001, 0.5), [-0.2]);
 });
+
+it("ticks(start, stop, count) handles a finite domain whose span overflows", () => {
+  const forward = ticks(-1e308, 1e308, 10);
+  const expected = [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10];
+  assert.strictEqual(forward.length, expected.length);
+  forward.forEach((tick, i) => assert(Math.abs(tick / 1e307 - expected[i]) < 1e-12));
+  assert.deepStrictEqual(ticks(1e308, -1e308, 10), forward.slice().reverse());
+});
