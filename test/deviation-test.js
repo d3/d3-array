@@ -55,6 +55,18 @@ it("deviation(array, f) returns undefined if the array has fewer than two number
   assert.strictEqual(deviation([NaN, NaN].map(box), unbox), undefined);
 });
 
+it("deviation handles scales where the variance is not representable", () => {
+  for (const scale of [1e-200, 1e200]) {
+    assert.ok(Math.abs(deviation([scale, 2 * scale, 3 * scale]) / scale - 1) < 1e-14);
+  }
+  assert.strictEqual(deviation([-1.7e308, 1.7e308]), Infinity);
+});
+
+it("deviation rescales a single pass through an iterable", () => {
+  const values = [0, 1.7e308].values();
+  assert.ok(Math.abs(deviation(values, d => d) / 1.7e308 - Math.SQRT1_2) < 1e-14);
+});
+
 function box(value) {
   return {value: value};
 }
