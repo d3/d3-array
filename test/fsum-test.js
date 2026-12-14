@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {Adder, fsum} from "d3-array";
+import {Adder, fcumsum, fsum} from "d3-array";
 
 it("new Adder() returns an Adder", () => {
   assert.strictEqual(typeof new Adder().add, "function");
@@ -25,6 +25,17 @@ it("fsum(array) returns the fsum of the specified numbers", () => {
   assert.strictEqual(fsum([5, 1, 2, 3, 4]), 15);
   assert.strictEqual(fsum([20, 3]), 23);
   assert.strictEqual(fsum([3, 20]), 23);
+});
+
+it("fsum(array) handles intermediate overflow", () => {
+  assert.strictEqual(fsum([1e308, 1e308, -1e308]), 1e308);
+  assert.strictEqual(fsum([1e308, 1e308]), Infinity);
+  assert.strictEqual(fsum([-1e308, -1e308]), -Infinity);
+  assert.strictEqual(fsum([1.7e308, 1.7e308, -1.7e308]), 1.7e308);
+});
+
+it("fcumsum(values) handles intermediate overflow", () => {
+  assert.deepStrictEqual([...fcumsum([1e308, 1e308, -1e308])], [1e308, Infinity, 1e308]);
 });
 
 it("fsum(array) observes values that can be coerced to numbers", () => {
