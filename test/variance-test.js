@@ -67,6 +67,14 @@ it("variance(array, f) uses the undefined context", () => {
   assert.deepStrictEqual(results, [undefined, undefined]);
 });
 
+it("variance avoids overflowing the sum of squared differences", () => {
+  assert.ok(Math.abs(variance([1e154, 2e154, 3e154]) / 1e308 - 1) < 1e-14);
+});
+
+it("variance retains small differences around a large offset", () => {
+  assert.strictEqual(variance([1e16, 1e16 + 2, 1e16 + 4]), 4);
+});
+
 function box(value) {
   return {value: value};
 }
