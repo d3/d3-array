@@ -7,7 +7,8 @@ function empty(length) {
 }
 
 function arrayify(values) {
-  return typeof values !== "object" || "length" in values ? values : Array.from(values);
+  if (Array.isArray(values) || (ArrayBuffer.isView(values) && "length" in values)) return values;
+  return typeof values[Symbol.iterator] === "function" ? Array.from(values) : values;
 }
 
 function reducer(reduce) {

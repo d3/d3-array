@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import {runInNewContext} from "node:vm";
 import {it} from "vitest";
 import {cross} from "d3-array";
 
@@ -23,6 +24,21 @@ it("cross({length: weird}) returns an empty array", () => {
 
 it("cross(...strings) returns the expected result", () => {
   assert.deepStrictEqual(cross("foo", "bar", (a, b) => a + b), ["fb", "fa", "fr", "ob", "oa", "or", "ob", "oa", "or"]);
+});
+
+it("cross uses string iterator elements in each dimension", () => {
+  const characters = "a\u{1D11E}b";
+  const reduce = (d, s) => d + s;
+  assert.deepStrictEqual(cross(characters, [1, 2]), cross([...characters], [1, 2]));
+  assert.deepStrictEqual(cross([1, 2], new String(characters), reduce), cross([1, 2], [...characters], reduce));
+  assert.deepStrictEqual(cross("e\u0301", [1]), [["e", 1], ["\u0301", 1]]);
+});
+
+it("cross uses foreign string and array-like iterators while supporting indexed inputs", () => {
+  const foreign = runInNewContext('new String("\\u{1D11E}")');
+  assert.deepStrictEqual(cross(foreign), [["\u{1D11E}"]]);
+  assert.deepStrictEqual(cross({0: "indexed", length: 1, *[Symbol.iterator]() { yield "iterated"; }}), [["iterated"]]);
+  assert.deepStrictEqual(cross({0: "indexed", length: 1}, Uint8Array.of(2)), [["indexed", 2]]);
 });
 
 it("cross(a) returns the expected result", () => {

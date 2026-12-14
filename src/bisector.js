@@ -2,6 +2,8 @@ import ascending from "./ascending.js";
 import descending from "./descending.js";
 
 export default function bisector(f) {
+  const accessor = f.length !== 2;
+  const order = f === ascending || f === descending;
   let compare1, compare2, delta;
 
   // If an accessor is specified, promote it to a comparator. In this case we
@@ -9,12 +11,12 @@ export default function bisector(f) {
   // for a comparator (except for specific, known comparators) because we can’t
   // tell if the comparator is symmetric, and an asymmetric comparator can’t be
   // used to test whether a single value is comparable.
-  if (f.length !== 2) {
+  if (accessor) {
     compare1 = ascending;
     compare2 = (d, x) => ascending(f(d), x);
     delta = (d, x) => f(d) - x;
   } else {
-    compare1 = f === ascending || f === descending ? f : zero;
+    compare1 = order ? f : zero;
     compare2 = f;
     delta = f;
   }
@@ -44,6 +46,9 @@ export default function bisector(f) {
   }
 
   function center(a, x, lo = 0, hi = a.length) {
+    if (order || (accessor && typeof x === "string" && lo < hi && typeof f(a[lo]) === "string")) {
+      return left(a, x, lo, hi);
+    }
     const i = left(a, x, lo, hi - 1);
     return i > lo && delta(a[i - 1], x) > -delta(a[i], x) ? i - 1 : i;
   }
