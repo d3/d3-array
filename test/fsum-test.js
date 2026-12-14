@@ -34,8 +34,18 @@ it("fsum(array) handles intermediate overflow", () => {
   assert.strictEqual(fsum([1.7e308, 1.7e308, -1.7e308]), 1.7e308);
 });
 
+it("fsum(array) preserves subnormal values across intermediate overflow", () => {
+  assert.strictEqual(fsum([Number.MIN_VALUE, 1e308, 1e308, -1e308, -1e308]), Number.MIN_VALUE);
+  assert.strictEqual(fsum([1e308, 1e308, -1e308, -1e308, Number.MIN_VALUE]), Number.MIN_VALUE);
+});
+
 it("fcumsum(values) handles intermediate overflow", () => {
   assert.deepStrictEqual([...fcumsum([1e308, 1e308, -1e308])], [1e308, Infinity, 1e308]);
+});
+
+it("fcumsum(values) preserves subnormal values after intermediate overflow", () => {
+  assert.deepStrictEqual([...fcumsum([Number.MIN_VALUE, 1e308, 1e308, -1e308, -1e308])], [Number.MIN_VALUE, 1e308, Infinity, 1e308, Number.MIN_VALUE]);
+  assert.deepStrictEqual([...fcumsum([1e308, 1e308, -1e308, -1e308, Number.MIN_VALUE])], [1e308, Infinity, 1e308, 0, Number.MIN_VALUE]);
 });
 
 it("fsum(array) observes values that can be coerced to numbers", () => {
