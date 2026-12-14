@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {ascending, bisector} from "d3-array";
+import {ascending, bisectCenter, bisector, descending} from "d3-array";
 
 it("bisector(comparator).left(array, value) returns the index of an exact match", () => {
   const boxes = [1, 2, 3].map(box);
@@ -365,6 +365,30 @@ it("bisector(ordinalAccessor).center(array, value) returns the left value", () =
   assert.strictEqual(bisectCenter(data, "ce"), 3);
   assert.strictEqual(bisectCenter(data, "cf"), 3);
   assert.strictEqual(bisectCenter(data, "dd"), 3);
+});
+
+it("bisector(accessor).center can return the exclusive upper bound for strings", () => {
+  const values = ["alfa", "bravo", "delta", "zulu"].map(name => ({name}));
+  const {center, left} = bisector(d => d.name);
+  for (const query of ["alfa", "charlie", "delta", "echo"]) {
+    assert.strictEqual(center(values, query, 1, 3), left(values, query, 1, 3));
+  }
+  assert.strictEqual(center([{name: "alfa"}], "echo"), 1);
+  assert.strictEqual(center([], "echo"), 0);
+  assert.strictEqual(bisector(d => d).center([1, 3, 5], 10, 0, 2), 1);
+  assert.strictEqual(bisector(d => d).center([new Date(1), new Date(3)], new Date(5)), 1);
+  assert.strictEqual(bisector((d, x) => d - x).center([1, 3, 5], 10, 0, 2), 1);
+});
+
+it("bisector uses left insertion for built-in order comparators at the upper bound", () => {
+  const queries = [[ascending, ["a", "b"], "z"], [descending, ["b", "a"], "0"]];
+  for (const [compare, values, query] of queries) {
+    const {center, left} = bisector(compare);
+    assert.strictEqual(center(values, query), 2);
+    assert.strictEqual(center(values, query), left(values, query));
+  }
+  assert.strictEqual(bisectCenter([0, 3], 2), 1);
+  assert.strictEqual(bisector((a, b) => a - b).center([0, 3], 2), 1);
 });
 
 function box(value) {
