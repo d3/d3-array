@@ -134,3 +134,12 @@ function box(value) {
 function unbox(box) {
   return box.value;
 }
+
+it("quantile and quantileSorted avoid overflow between finite extremes", () => {
+  const m = Number.MAX_VALUE;
+  for (const q of [quantile, quantileSorted]) {
+    assert.strictEqual(q([-m, m], 0.5), 0);
+    assert.strictEqual(q([-m, m], 0.25), -m * 0.75 + m * 0.25);
+    assert.strictEqual(q([-m, -m, m], 0.5), -m);
+  }
+});
