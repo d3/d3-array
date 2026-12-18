@@ -37,6 +37,15 @@ it("ticks(start, stop, count) does not include negative zero", () => {
   assert.strictEqual(1 / ticks(-1, 0, 5).pop(), Infinity);
 });
 
+it("ticks(start, stop, count) handles steps whose reciprocal overflows", () => {
+  const expected = [0, 1e-311, 2e-311, 3e-311, 4e-311, 5e-311, 6e-311, 7e-311, 8e-311, 9e-311, 1e-310];
+  assert.deepStrictEqual(ticks(0, 1e-310, 10), expected);
+  assert.deepStrictEqual(ticks(1e-310, 0, 10), expected.reverse());
+  assert.deepStrictEqual(ticks(-2.4e-311, 2.4e-311, 5), [-2e-311, -1e-311, 0, 1e-311, 2e-311]);
+  assert.deepStrictEqual(ticks(0, 1e-323, 2), [0, Number.MIN_VALUE, 1e-323]);
+  assert.deepStrictEqual(ticks(0, 4e-309, 4), [0, 1e-309, 2e-309, 3e-309, 4e-309]);
+});
+
 it("ticks(start, stop, count) remains within the domain", () => {
   assert.deepStrictEqual(ticks(0, 2.2, 3), [0, 1, 2]);
 });

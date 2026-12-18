@@ -29,6 +29,11 @@ it("tickStep(start, stop, count) returns 0 if count is infinity", () => {
   assert.strictEqual(tickStep(0, 1, Infinity), 0);
 });
 
+it("tickStep(start, stop, count) handles steps whose reciprocal overflows", () => {
+  assert.strictEqual(tickStep(0, 1e-310, 10), 1e-311);
+  assert.strictEqual(tickStep(1e-310, 0, 10), -1e-311);
+});
+
 it("tickStep(start, stop, count) returns approximately count + 1 tickStep when start < stop", () => {
   assert.strictEqual(tickStep(  0,  1, 10), 0.1);
   assert.strictEqual(tickStep(  0,  1,  9), 0.1);
