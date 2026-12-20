@@ -56,7 +56,11 @@ export default function bin() {
             if (step > 0) {
               x1 = (Math.floor(x1 / step) + 1) * step;
             } else if (step < 0) {
-              x1 = (Math.ceil(x1 * -step) + 1) / -step;
+              const scaled = x1 * -step;
+              const rounded = Math.round(scaled);
+              x1 = (Math.abs(scaled - rounded) < 1e-12
+                ? rounded + 1
+                : Math.ceil(scaled) + 1) / -step;
             }
           }
         } else {

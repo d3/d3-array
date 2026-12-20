@@ -15,6 +15,11 @@ it("bin() returns a default bin generator", () => {
   assert.deepStrictEqual(h.thresholds(), thresholdSturges);
 });
 
+it("bin() keeps the final uniform bin width when the maximum is a threshold", () => {
+  const bins = bin().thresholds(7)([0, 0.07]);
+  assert.strictEqual(bins.at(-1).x1, 0.08);
+});
+
 it("bin(data) computes bins of the specified array of data", () => {
   const h = bin();
   assert.deepStrictEqual(h([0, 0, 0, 10, 20, 20]), [
