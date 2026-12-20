@@ -22,6 +22,13 @@ it("fcumsum(array) returns the fsum of the specified numbers", () => {
   assert.strictEqual(lastc([3, 20]), 23);
 });
 
+it("fcumsum(array) preserves finite sums across intermediate overflow", () => {
+  assert.deepStrictEqual(
+    Array.from(fcumsum([1e308, 1e308, -1e308])),
+    [1e308, Infinity, 1e308]
+  );
+});
+
 it("fcumsum(array) observes values that can be coerced to numbers", () => {
   assert.strictEqual(lastc(["20", "3"]), 23);
   assert.strictEqual(lastc(["3", "20"]), 23);

@@ -27,6 +27,11 @@ it("fsum(array) returns the fsum of the specified numbers", () => {
   assert.strictEqual(fsum([3, 20]), 23);
 });
 
+it("fsum(array) preserves finite sums across intermediate overflow", () => {
+  assert.strictEqual(fsum([1e308, 1e308, -1e308]), 1e308);
+  assert.strictEqual(fsum([1e308, 1e308]), Infinity);
+});
+
 it("fsum(array) observes values that can be coerced to numbers", () => {
   assert.strictEqual(fsum(["20", "3"]), 23);
   assert.strictEqual(fsum(["3", "20"]), 23);

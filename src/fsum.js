@@ -11,6 +11,10 @@ export class Adder {
       const y = p[j],
         hi = x + y,
         lo = Math.abs(x) < Math.abs(y) ? x - (hi - y) : y - (hi - x);
+      if (!Number.isFinite(hi) && Number.isFinite(x) && Number.isFinite(y)) {
+        p[i++] = y;
+        continue;
+      }
       if (lo) p[i++] = lo;
       x = hi;
     }
