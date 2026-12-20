@@ -156,6 +156,17 @@ it("bin(data) uses nice thresholds", () => {
   ]);
 });
 
+it("bin() keeps values just below a threshold in the lower bin", () => {
+  const bins = bin().domain([0, 1]).thresholds(10)([0.3 * 3]);
+  assert.deepStrictEqual([...bins[8]], [0.3 * 3]);
+});
+
+it("bin() keeps values just below an integer threshold in the lower bin", () => {
+  const value = 1.9999999999999998;
+  const bins = bin().domain([-10, 10]).thresholds(10)([value]);
+  assert.deepStrictEqual([...bins[5]], [value]);
+});
+
 it("bin()() returns bins whose rightmost bin is not too wide", () => {
   const h = bin();
   assert.deepStrictEqual(h([9.8, 10, 11, 12, 13, 13.2]), [

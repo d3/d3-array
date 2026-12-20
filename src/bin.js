@@ -87,14 +87,31 @@ export default function bin() {
       if (step > 0) {
         for (i = 0; i < n; ++i) {
           if ((x = values[i]) != null && x0 <= x && x <= x1) {
-            bins[Math.min(m, Math.floor((x - x0) / step))].push(data[i]);
+            const scaled = (x - x0) / step;
+            const rounded = Math.round(scaled);
+            const j = Math.floor(scaled);
+            const threshold = rounded > 0 && rounded <= m ? tz[rounded - 1] : undefined;
+            const nearThreshold =
+              threshold !== undefined &&
+              Math.abs(scaled - rounded) < 1e-9 &&
+              x < threshold &&
+              threshold - x < 1e-9;
+            bins[Math.min(m, nearThreshold ? Math.min(rounded, m) - 1 : j)].push(data[i]);
           }
         }
       } else if (step < 0) {
         for (i = 0; i < n; ++i) {
           if ((x = values[i]) != null && x0 <= x && x <= x1) {
-            const j = Math.floor((x0 - x) * step);
-            bins[Math.min(m, j + (tz[j] <= x))].push(data[i]); // handle off-by-one due to rounding
+            const scaled = (x0 - x) * step;
+            const rounded = Math.round(scaled);
+            const j = Math.floor(scaled);
+            const threshold = rounded > 0 && rounded <= m ? tz[rounded - 1] : undefined;
+            const nearThreshold =
+              threshold !== undefined &&
+              Math.abs(scaled - rounded) < 1e-9 &&
+              x < threshold &&
+              threshold - x < 1e-9;
+            bins[Math.min(m, nearThreshold ? Math.min(rounded, m) - 1 : j + (tz[j] <= x))].push(data[i]); // handle off-by-one due to rounding
           }
         }
       }
