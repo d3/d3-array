@@ -34,11 +34,11 @@ export function quantileSorted(values, p, valueof = number) {
 
 export function quantileIndex(values, p, valueof = number) {
   if (isNaN(p = +p)) return;
-  numbers = Float64Array.from(values, (_, i) => number(valueof(values[i], i, values)));
+  numbers = Float64Array.from(values, (d, i) => number(valueof(d, i, values)));
   if (p <= 0) return minIndex(numbers);
   if (p >= 1) return maxIndex(numbers);
   var numbers,
-      index = Uint32Array.from(values, (_, i) => i),
+      index = Uint32Array.from(numbers, (_, i) => i),
       j = numbers.length - 1,
       i = Math.floor(j * p);
   quickselect(index, i, 0, j, (i, j) => ascendingDefined(numbers[i], numbers[j]));
