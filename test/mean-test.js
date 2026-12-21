@@ -84,6 +84,18 @@ it("mean(array, f) uses the undefined context", () => {
   assert.deepStrictEqual(results, [undefined, undefined]);
 });
 
+it("mean(array) returns the mean value for large numbers", () => {
+  assert.strictEqual(mean([1e308, 1e308]), 1e308);
+  assert.strictEqual(mean([1e308, 1e308, -1e308]), 1e308 / 3);
+  assert.strictEqual(mean([1e308, 1e308, -1e308, -1e308]), 0);
+  assert.strictEqual(mean([-1e308, -1e308]), -1e308);
+  assert.strictEqual(mean([1e308, 1e308, 1e308, 1e308]), 1e308);
+  assert.strictEqual(mean([1e308, -1e308, 1e308]), 1e308 / 3);
+  assert.strictEqual(mean([Infinity, 1]), Infinity);
+  assert.strictEqual(mean([-Infinity, 1]), -Infinity);
+  assert.ok(Number.isNaN(mean([Infinity, -Infinity])));
+});
+
 function box(value) {
   return {value: value};
 }
