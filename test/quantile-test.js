@@ -100,6 +100,21 @@ it("quantileIndex(array, p) returns the index", () => {
   assert.deepStrictEqual(quantileIndex([], 0.2), -1);
 });
 
+it("quantileIndex(iterable, p) returns an index in iteration order", () => {
+  assert.strictEqual(quantileIndex(new Set([3, 1, 2]), 0.5), 2);
+  assert.strictEqual(quantileIndex([3, 1, 2].values(), 0.5), 2);
+});
+
+it("quantileIndex(iterable, p, f) passes the value, index and iterable to f", () => {
+  const values = new Set([3, 1, 2]);
+  const calls = [];
+  assert.strictEqual(quantileIndex(values, 0, (d, i, data) => {
+    calls.push([d, i, data]);
+    return d;
+  }), 1);
+  assert.deepStrictEqual(calls, [[3, 0, values], [1, 1, values], [2, 2, values]]);
+});
+
 it("quantileIndex(array, 0) returns the minimum index", () => {
   assert.deepStrictEqual(quantileIndex([1, 2], 0), 0);
   assert.deepStrictEqual(quantileIndex([1, 2, 3], 0), 0);
