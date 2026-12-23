@@ -15,6 +15,23 @@ it("fcumsum(array) is an exact cumsum", () => {
   assert.strictEqual(lastc(["20", "3"].map(box), unbox), 23);
 });
 
+it("fcumsum(array) recovers from intermediate overflow", () => {
+  assert.deepStrictEqual(fcumsum([1e308, 1e308, -1e308]), Float64Array.of(1e308, Infinity, 1e308));
+  assert.deepStrictEqual(fcumsum([-1e308, -1e308, 1e308]), Float64Array.of(-1e308, -Infinity, -1e308));
+  const values = [1e308, 1e308, 1, -1e308, -1e308];
+  assert.deepStrictEqual(fcumsum(values.map(box), unbox), Float64Array.of(1e308, Infinity, Infinity, 1e308, 1));
+});
+
+it("fcumsum(array) recovers after multiple overflows", () => {
+  const m = Number.MAX_VALUE;
+  assert.deepStrictEqual(fcumsum([m, m, m, m, -m, -m, -m, -m]), Float64Array.of(m, Infinity, Infinity, Infinity, Infinity, Infinity, m, 0));
+});
+
+it("fcumsum(array) preserves infinities and ignores NaN inputs", () => {
+  assert.deepStrictEqual(Array.from(fcumsum([NaN, 1, Infinity, -1, -Infinity])), [0, 1, Infinity, Infinity, NaN]);
+  assert.deepStrictEqual(Array.from(fcumsum([1e308, 1e308, -Infinity, 1])), [1e308, Infinity, NaN, NaN]);
+});
+
 it("fcumsum(array) returns the fsum of the specified numbers", () => {
   assert.strictEqual(lastc([1]), 1);
   assert.strictEqual(lastc([5, 1, 2, 3, 4]), 15);
