@@ -14,10 +14,54 @@ it("+adder can be applied several times", () => {
   assert.strictEqual(+adder, 1);
 });
 
+it("+adder can be applied repeatedly during and after overflow", () => {
+  const adder = new Adder().add(1e308).add(1e308).add(1);
+  assert.strictEqual(+adder, Infinity);
+  assert.strictEqual(+adder, Infinity);
+  adder.add(-1e308);
+  assert.strictEqual(+adder, 1e308);
+  assert.strictEqual(+adder, 1e308);
+  assert.strictEqual(+adder.add(-1e308), 1);
+});
+
+it("adder.add(NaN) propagates NaN", () => {
+  assert(Number.isNaN(+new Adder().add(1).add(NaN).add(2)));
+});
+
 it("fsum(array) is an exact sum", () => {
   assert.strictEqual(fsum([.1, .1, .1, .1, .1, .1, .1, .1, .1, .1]), 1);
   assert.strictEqual(fsum([.3, .3, .3, .3, .3, .3, .3, .3, .3, .3, -.3, -.3, -.3, -.3, -.3, -.3, -.3, -.3, -.3, -.3]), 0);
   assert.strictEqual(fsum(["20", "3"].map(box), unbox), 23);
+});
+
+it("fsum(array) returns signed infinity on overflow", () => {
+  assert.strictEqual(fsum([1e308, 1e308]), Infinity);
+  assert.strictEqual(fsum([-1e308, -1e308]), -Infinity);
+});
+
+it("fsum(array) recovers from intermediate overflow", () => {
+  assert.strictEqual(fsum([1e308, 1e308, -1e308]), 1e308);
+  assert.strictEqual(fsum([-1e308, -1e308, 1e308]), -1e308);
+  assert.strictEqual(fsum([1e308, 1e308, 1e308, -1e308, -1e308]), 1e308);
+  assert.strictEqual(fsum([1e308, 1e308, -1e308, -1e308]), 0);
+  assert.strictEqual(fsum([1e308, 1e308, 1, -1e308, -1e308]), 1);
+  assert.strictEqual(fsum([Number.MAX_VALUE, Number.MAX_VALUE, -Number.MAX_VALUE]), Number.MAX_VALUE);
+});
+
+it("fsum(array) rounds correctly at the overflow threshold", () => {
+  const max = Number.MAX_VALUE, halfUlp = 2 ** 970;
+  assert.strictEqual(fsum([max, halfUlp]), Infinity);
+  assert.strictEqual(fsum([max, halfUlp, -1]), max);
+  assert.strictEqual(fsum([-max, -halfUlp, 1]), -max);
+  assert.strictEqual(fsum([max, halfUlp, -1, -max, -halfUlp]), -1);
+});
+
+it("fsum(array) distinguishes infinities from finite overflow", () => {
+  assert.strictEqual(fsum([Infinity, 1]), Infinity);
+  assert.strictEqual(fsum([1, -Infinity, -1]), -Infinity);
+  assert(Number.isNaN(fsum([Infinity, -Infinity])));
+  assert(Number.isNaN(fsum([1e308, 1e308, -Infinity])));
+  assert.strictEqual(fsum([1e308, 1e308, -1e308, -Infinity]), -Infinity);
 });
 
 it("fsum(array) returns the fsum of the specified numbers", () => {
