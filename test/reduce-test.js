@@ -58,3 +58,20 @@ it("reduce(values, reducer, initial) passes reducer (reduced, value, index, valu
 it("reduce(values, reducer, initial) does not skip sparse elements", () => {
   assert.strictEqual(reduce([, 1, 2,, ], (p, v) => p + (v === undefined ? -1 : v), 0), 1);
 });
+
+it("reduce closes the iterator when the reducer throws", () => {
+  for (const initial of [[], [0]]) {
+    let closed = false;
+    function* values() {
+      try {
+        yield 1;
+        yield 2;
+      } finally {
+        closed = true;
+      }
+    }
+    const error = new Error("stop");
+    assert.throws(() => reduce(values(), () => { throw error; }, ...initial), e => e === error);
+    assert.strictEqual(closed, true);
+  }
+});
