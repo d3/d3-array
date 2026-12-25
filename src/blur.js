@@ -4,7 +4,7 @@ export function blur(values, r) {
   if (!((length = Math.floor(length)) >= 0)) throw new RangeError("invalid length");
   if (!length || !r) return values;
   const blur = blurf(r);
-  const temp = values.slice();
+  const temp = copy(values);
   blur(values, temp, 0, length, 1);
   blur(temp, values, 0, length, 1);
   blur(values, temp, 0, length, 1);
@@ -14,6 +14,11 @@ export function blur(values, r) {
 export const blur2 = Blur2(blurf);
 
 export const blurImage = Blur2(blurfImage);
+
+// Buffer.slice shares memory. Use the typed array slice to make a copy.
+function copy(values) {
+  return ArrayBuffer.isView(values) ? Uint8Array.prototype.slice.call(values) : values.slice();
+}
 
 function Blur2(blur) {
   return function(data, rx, ry = rx) {
@@ -25,7 +30,7 @@ function Blur2(blur) {
     if (!width || !height || (!rx && !ry)) return data;
     const blurx = rx && blur(rx);
     const blury = ry && blur(ry);
-    const temp = values.slice();
+    const temp = copy(values);
     if (blurx && blury) {
       blurh(blurx, temp, values, width, height);
       blurh(blurx, values, temp, width, height);

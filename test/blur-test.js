@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import {Buffer} from "node:buffer";
 import {it} from "vitest";
 import {blur, blur2} from "d3-array";
 
@@ -6,6 +7,12 @@ it("blur(values, r) returns values", () => {
   const V = [0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0];
   assert.strictEqual(blur(V, 1), V);
   assert.deepStrictEqual(V, [0, 0, 0, 1, 3, 6, 7, 6, 3, 1, 0, 0, 0, 0]);
+});
+
+it("blur(values, r) blurs a Buffer in place", () => {
+  const values = Buffer.from([0, 255, 0]);
+  assert.strictEqual(blur(values, 1), values);
+  assert.deepStrictEqual(values, Buffer.from([85, 85, 85]));
 });
 
 it("blur(values, r) observes the expected integer radius r", () => {
@@ -60,6 +67,12 @@ const unit = {
 it("blur2(data, r) modifies in-place", () => {
   const copy = copy2(unit);
   assert.strictEqual(blur2(copy, 1), copy);
+});
+
+it("blur2(data, r) blurs a Buffer in both dimensions", () => {
+  const data = Buffer.from([0, 0, 0, 0, 243, 0, 0, 0, 0]);
+  blur2({data, width: 3}, 1);
+  assert.deepStrictEqual(data, Buffer.alloc(9, 27));
 });
 
 it("data.height is redundant for blur2", () => {
