@@ -13,15 +13,15 @@ export function blur(values, r) {
 
 export const blur2 = Blur2(blurf);
 
-export const blurImage = Blur2(blurfImage);
+export const blurImage = Blur2(blurfImage, 4);
 
-function Blur2(blur) {
+function Blur2(blur, channels = 1) {
   return function(data, rx, ry = rx) {
     if (!((rx = +rx) >= 0)) throw new RangeError("invalid rx");
     if (!((ry = +ry) >= 0)) throw new RangeError("invalid ry");
     let {data: values, width, height} = data;
     if (!((width = Math.floor(width)) >= 0)) throw new RangeError("invalid width");
-    if (!((height = Math.floor(height !== undefined ? height : values.length / width)) >= 0)) throw new RangeError("invalid height");
+    if (!((height = Math.floor(height !== undefined ? height : values.length / (width * channels))) >= 0)) throw new RangeError("invalid height");
     if (!width || !height || (!rx && !ry)) return data;
     const blurx = rx && blur(rx);
     const blury = ry && blur(ry);

@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {blur, blur2} from "d3-array";
+import {blur, blur2, blurImage} from "d3-array";
 
 it("blur(values, r) returns values", () => {
   const V = [0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0];
@@ -60,6 +60,12 @@ const unit = {
 it("blur2(data, r) modifies in-place", () => {
   const copy = copy2(unit);
   assert.strictEqual(blur2(copy, 1), copy);
+});
+
+it("blurImage infers height from the number of RGBA pixels", () => {
+  const data = Uint8ClampedArray.of(0, 0, 0, 255, 255, 255, 255, 255);
+  const expected = blurImage({width: 1, height: 2, data: data.slice()}, 0, 1);
+  assert.deepStrictEqual(blurImage({width: 1, data}, 0, 1).data, expected.data);
 });
 
 it("data.height is redundant for blur2", () => {
