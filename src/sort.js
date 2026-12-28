@@ -6,7 +6,7 @@ export default function sort(values, ...F) {
   values = Array.from(values);
   let [f] = F;
   if ((f && f.length !== 2) || F.length > 1) {
-    const index = Uint32Array.from(values, (d, i) => i);
+    const index = indices(values.length);
     if (F.length > 1) {
       F = F.map(f => values.map(f));
       index.sort((i, j) => {
@@ -22,6 +22,12 @@ export default function sort(values, ...F) {
     return permute(values, index);
   }
   return values.sort(compareDefined(f));
+}
+
+export function indices(n) {
+  const index = new Uint32Array(n);
+  for (let i = 0; i < n; ++i) index[i] = i;
+  return index;
 }
 
 export function compareDefined(compare = ascending) {
