@@ -47,3 +47,8 @@ it("rank(values) handles NaNs as expected", () => {
   assert.deepStrictEqual(rank(["a", "b", "b", "b", "c", null]), Float64Array.of(0, 1, 1, 1, 4, NaN));
   assert.deepStrictEqual(rank(["a", "b", "b", "b", "b", "c", null]), Float64Array.of(0, 1, 1, 1, 1, 5, NaN));
 });
+
+it("rank(values, accessor) maps ties and missing values back to input positions", () => {
+  const values = [3, null, 1, 3, 5].values();
+  assert.deepStrictEqual(rank(values, d => d), Float64Array.of(1, NaN, 0, 1, 3));
+});

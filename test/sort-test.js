@@ -73,3 +73,14 @@ it("sort(values, comparator) enforces that comparator is a function", () => {
 it("sort(values) does not skip sparse elements", () => {
   assert.deepStrictEqual(sort([, 1, 2,, ]), [1, 2, undefined, undefined]);
 });
+
+it("sort(values, accessor) preserves ties and original indices for a single-pass iterable", () => {
+  const values = ["b0", "a1", "b2", "a3"].values();
+  const indices = [];
+  assert.deepStrictEqual(sort(values, (d, i, array) => {
+    indices.push(i);
+    assert.strictEqual(array[i], d);
+    return d[0];
+  }), ["a1", "a3", "b0", "b2"]);
+  assert.deepStrictEqual(indices, [0, 1, 2, 3]);
+});
