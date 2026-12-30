@@ -124,3 +124,11 @@ it("range(start, stop, step) returns exactly [start + step * i, …] for very la
   assert.deepStrictEqual(range(2e300, 1e300, -0.3e300), [2e300 - 0.3e300 * 0, 2e300 - 0.3e300 * 1, 2e300 - 0.3e300 * 2, 2e300 - 0.3e300 * 3]);
 });
 ``
+
+it("range handles finite endpoints whose difference overflows", () => {
+  const m = 2 ** 1023;
+  assert.deepStrictEqual(range(-m, m, m), [-m, 0]);
+  assert.deepStrictEqual(range(m, -m, -m), [m, 0]);
+  assert.deepStrictEqual(range(-1.5 * m, 1.5 * m, 1.25 * m), [-1.5 * m, -m / 4, m]);
+  assert.deepStrictEqual(range(-m, m, -m), []);
+});
