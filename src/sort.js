@@ -1,4 +1,5 @@
 import ascending from "./ascending.js";
+import descending from "./descending.js";
 import permute from "./permute.js";
 
 export default function sort(values, ...F) {
@@ -21,15 +22,21 @@ export default function sort(values, ...F) {
     }
     return permute(values, index);
   }
+  if (f === descending && sortNumbers(values, true)) return values;
   f = compareDefined(f);
   if (f === ascendingDefined && values[0] instanceof Date) f = ascendingDate;
   return f === ascendingDefined && sortNumbers(values) || values.sort(f);
 }
 
 // Numbers sort faster in a typed array, without a comparator.
-function sortNumbers(values) {
-  for (let i = 0; i < values.length; ++i) if (typeof values[i] !== "number") return;
+function sortNumbers(values, reverse) {
+  let n = values.length;
+  for (let i = 0; i < n; ++i) if (typeof values[i] !== "number") return;
   const numbers = new Float64Array(values).sort();
+  if (reverse) {
+    while (n && isNaN(numbers[n - 1])) --n; // NaN stays last
+    numbers.subarray(0, n).reverse();
+  }
   for (let i = 0; i < numbers.length; ++i) values[i] = numbers[i];
   return values;
 }

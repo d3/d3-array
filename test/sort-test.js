@@ -25,6 +25,8 @@ it("sort(values) puts non-orderable values last, followed by undefined", () => {
 it("sort(numbers) puts NaN last", () => {
   assert.deepStrictEqual(sort([3, NaN, -Infinity, 1, Infinity, -1, NaN, 2]), [-Infinity, -1, 1, 2, 3, Infinity, NaN, NaN]);
   assert.deepStrictEqual(sort([3, NaN, 1, 2], ascending), [1, 2, 3, NaN]);
+  assert.deepStrictEqual(sort([3, NaN, -Infinity, 1, Infinity, -1, NaN, 2], descending), [Infinity, 3, 2, 1, -1, -Infinity, NaN, NaN]);
+  assert.deepStrictEqual(sort([NaN, NaN], descending), [NaN, NaN]);
 });
 
 it("sort(values, comparator) puts non-orderable values last, followed by undefined", () => {
