@@ -1,11 +1,12 @@
 import ascending from "./ascending.js";
-import {ascendingDefined, compareDefined, indexes} from "./sort.js";
+import {ascendingDefined, compareDefined, indexes, primitives} from "./sort.js";
 
 export default function rank(values, valueof = ascending) {
   if (typeof values[Symbol.iterator] !== "function") throw new TypeError("values is not iterable");
   let V = Array.from(values);
   const R = new Float64Array(V.length);
   if (valueof.length !== 2) V = V.map(valueof), valueof = ascending;
+  if (valueof === ascending) V = primitives(V);
   const compareIndex = (i, j) => valueof(V[i], V[j]);
   let k, r;
   values = indexes(V.length);

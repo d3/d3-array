@@ -22,6 +22,11 @@ it("sort(values) puts non-orderable values last, followed by undefined", () => {
   assert.deepStrictEqual(sort(input), [0, 1, 2, "10", null, NaN, date, undefined]);
 });
 
+it("sort(numbers) puts NaN last", () => {
+  assert.deepStrictEqual(sort([3, NaN, -Infinity, 1, Infinity, -1, NaN, 2]), [-Infinity, -1, 1, 2, 3, Infinity, NaN, NaN]);
+  assert.deepStrictEqual(sort([3, NaN, 1, 2], ascending), [1, 2, 3, NaN]);
+});
+
 it("sort(values, comparator) puts non-orderable values last, followed by undefined", () => {
   const date = new Date(NaN);
   const input = [undefined, 1, null, 0, NaN, "10", date, 2];
@@ -35,6 +40,33 @@ it("sort(values, accessor) puts non-orderable values last", () => {
   const input = [undefined, 1, null, 0, NaN, "10", date, 2];
   assert.deepStrictEqual(sort(input, d => d), [0, 1, 2, "10", undefined, null, NaN, date]);
   assert.deepStrictEqual(sort(input, d => d && -d), ["10", 2, 1, 0, undefined, null, NaN, date]);
+});
+
+it("sort(dates) sorts dates, and returns the same dates", () => {
+  const a = new Date(2001, 0, 1), b = new Date(2000, 0, 1), c = new Date(NaN), d = new Date(2000, 6, 1);
+  const sorted = sort([a, undefined, b, null, c, d]);
+  assert.deepStrictEqual(sorted, [b, d, a, null, c, undefined]);
+  assert.strictEqual(sorted[0], b);
+  assert.deepStrictEqual(sort([a, b, 0, d]), [0, b, d, a]);
+  assert.deepStrictEqual(sort([0, a, b, d]), [0, b, d, a]);
+  assert.deepStrictEqual(sort([null, a, b, d]), [b, d, a, null]);
+  assert.deepStrictEqual(sort([a, b, d], ascending), [b, d, a]);
+  assert.deepStrictEqual(sort([a, b, d], descending), [a, d, b]);
+});
+
+it("sort(values, ...accessors) sorts by dates", () => {
+  const a = {date: new Date(2001, 0, 1), name: "a"};
+  const b = {date: new Date(2000, 0, 1), name: "b"};
+  const c = {date: new Date(NaN), name: "c"};
+  const d = {date: new Date(2000, 0, 1), name: "d"};
+  const e = {date: null, name: "e"};
+  assert.deepStrictEqual(sort([a, b, c, d], (d) => d.date), [b, d, a, c]);
+  assert.deepStrictEqual(sort([a, d, c, b], (d) => d.date, (d) => d.name), [b, d, a, c]);
+  assert.deepStrictEqual(sort([a, d, c, b], (d) => d.name > "b", (d) => d.date), [b, a, d, c]);
+  assert.strictEqual(sort([a, b, c, d], (d) => d.date)[0].date, b.date);
+  assert.deepStrictEqual(sort([e, a, b, c, d], (d) => d.date), [b, d, a, e, c]);
+  assert.deepStrictEqual(sort([a, e, b, c, d], (d) => d.date), [b, d, a, e, c]);
+  assert.deepStrictEqual(sort([a, {date: 0}, b], (d) => d.date).map((d) => +d.date), [0, +b.date, +a.date]);
 });
 
 it("sort(values, accessor) uses the specified accessor in natural order", () => {
