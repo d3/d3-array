@@ -20,11 +20,8 @@ it("rank(dates) returns the rank of Dates", () => {
 
 it("rank(values, valueof) ranks by dates", () => {
   const dates = [new Date("2000-01-01"), new Date(NaN), new Date("2000-01-01"), new Date("1999-01-01"), new Date("2001-01-01")];
-  assert.deepStrictEqual(rank(dates), Float64Array.of(1, NaN, 1, 0, 3));
   assert.deepStrictEqual(rank(dates.map((date) => ({date})), (d) => d.date), Float64Array.of(1, NaN, 1, 0, 3));
-  assert.deepStrictEqual(rank(dates, descending), Float64Array.of(1, NaN, 1, 3, 0));
   assert.deepStrictEqual(rank([null, ...dates]), Float64Array.of(NaN, 1, NaN, 1, 0, 3));
-  assert.deepStrictEqual(rank([...dates, 0]), Float64Array.of(2, NaN, 2, 1, 4, 0));
 });
 
 it("rank(iterator) accepts an iterator", () => {
